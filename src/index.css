@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@source "../.flowbite-react/class-list.json";
+/* 1. Add your custom font */
+@font-face {
+  font-family: "Nabla";
+  src: url("/src/assets/fonts/Nabla.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Bitcount";
+  src: url("/src/assets/fonts/Bitcount.ttf");
+  font-weight: 100;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Dancing";
+  src: url("/src/assets/fonts/Dancing.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Playwrite";
+  src: url("/src/assets/fonts/Playwrite.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Mogra";
+  src: url("/src/assets/fonts/Mogra.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@theme {
+  --font-Nabla: "Nabla", sans-serif;
+  --font-Bitcount: "Bitcount", sans-serif;
+  --font-Dancing: "Dancing", sans-serif;
+  --font-Playwrite: "Playwrite", sans-serif;
+  --font-Mogra: "Mogra", sans-serif;
+}
+
+@theme {
+  @keyframes rotateStar {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes beat {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.25) rotate(10deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+  @keyframes heartbeat {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+  @keyframes beatRotate {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    25% {
+      transform: scale(1.5) rotate(90deg);
+    }
+    50% {
+      transform: scale(1) rotate(180deg);
+    }
+    75% {
+      transform: scale(1.5) rotate(270deg);
+    }
+    100% {
+      transform: scale(1) rotate(360deg);
+    }
+  }
+
+  --animate-beatrotate: beatRotate 4s ease-in-out infinite;
+  --animate-beat: beat 1.5s ease-in-out infinite;
+  --animate-star: rotateStar 3s linear infinite;
+  --animate-heartbeat: heartbeat 0.5s linear infinite;
+}
+
+@layer components {
+  .primary-btn {
+    @apply inline-block bg-amber-400 text-white font-semibold rounded-lg hover:bg-cyan-600 duration-200 shadow-[0px_10px_8px_-7px_#ffd978] hover:shadow-[0px_10px_8px_-7px_#69a79c] p-2 px-6;
+  }
+}
+
+.container {
+  @apply w-full mx-auto px-4 sm:px-5 lg:px-8 xl:px-10 py-10;
+}
+
+@layer utilities {
+  .drop-shadow {
+    filter: drop-shadow(6px 8px 10px rgba(0, 0, 0, 0.5));
+  }
+}
+
+body {
+  background: #fde68a;
+}
