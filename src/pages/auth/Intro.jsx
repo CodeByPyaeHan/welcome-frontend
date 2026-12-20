@@ -123,7 +123,7 @@ const Intro = () => {
         transition={{ duration: 0.6, delay: 0.4, ease: "easeInOut" }}
         className="absolute w-full text-sm font-bold text-center bottom-8 md:text-base "
       >
-        Developed By Crackyshine
+        Developed By CrackyShine
       </motion.div>
     </>
   );

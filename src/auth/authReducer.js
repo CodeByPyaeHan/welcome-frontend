@@ -1,5 +1,5 @@
-export const initialState = {
-  user: null, // temp user (email, id)
+﻿export const initialState = {
+  user: null, // temp user (phone, id)
   isAuthenticated: false,
   otpRequired: false,
   hasCheckedAuth: false,
@@ -62,3 +62,4 @@ export const authReducer = (state, action) => {
       return state;
   }
 };
+

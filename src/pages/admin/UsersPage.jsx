@@ -1,10 +1,7 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -26,17 +23,28 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import { Badge } from "../../components/ui/badge";
-import { Plus, Pencil, Trash2, ArrowUpDown } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
-import { userAPI } from "../../services/api"; // your backend API service
+import { userAPI } from "../../services/api";
 import { showToast } from "../../components/utils/Toast";
 import { FaArrowUpAZ } from "react-icons/fa6";
-import Spinner from "../../components/utils/Spinner";
 import { HashLoader } from "react-spinners";
+
+const normalizeMmPhone = (value) => {
+  const raw = String(value || "").trim().replace(/[\s\-()]/g, "");
+  if (!raw) return "";
+  let digits = raw.startsWith("+") ? raw.slice(1) : raw;
+  if (/^959\d{7,9}$/.test(digits)) return `09${digits.slice(3)}`;
+  if (/^09\d{7,9}$/.test(digits)) return digits;
+  return raw;
+};
+
+const isValidMmPhone = (value) => /^09\d{7,9}$/.test(normalizeMmPhone(value));
+
 export default function UsersPage() {
   const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [loadingAction, setLoadingAction] = useState(null); // new: track button loading
+  const [loadingAction, setLoadingAction] = useState(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const perPage = 15;
@@ -56,7 +64,6 @@ export default function UsersPage() {
   const [currentUser, setCurrentUser] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     phone: "",
     academicLevel: "",
     role: "NORMAL",
@@ -65,7 +72,6 @@ export default function UsersPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Fetch ALL users
   const fetchAllUsers = async () => {
     try {
       setLoading(true);
@@ -84,7 +90,6 @@ export default function UsersPage() {
     fetchAllUsers();
   }, []);
 
-  // Sorting toggle
   const toggleSort = (field) => {
     setSortConfig((prev) => {
       if (prev.field === field) {
@@ -102,8 +107,7 @@ export default function UsersPage() {
       data = data.filter((u) => {
         const name = String(u.name || "").toLowerCase();
         const phone = String(u.phone || "").toLowerCase();
-        const email = String(u.email || "").toLowerCase();
-        return name.includes(keyword) || phone.includes(keyword) || email.includes(keyword);
+        return name.includes(keyword) || phone.includes(keyword);
       });
     }
 
@@ -133,20 +137,17 @@ export default function UsersPage() {
     return processedUsers.slice(start, start + perPage);
   }, [processedUsers, page]);
 
-  // Add User
   const handleAdd = () => {
     setCurrentUser(null);
-    setFormData({ name: "", email: "", phone: "", academicLevel: "", role: "NORMAL" });
+    setFormData({ name: "", phone: "", academicLevel: "", role: "NORMAL" });
     setIsDialogOpen(true);
   };
 
-  // Edit User
   const handleEdit = (user) => {
     setCurrentUser(user);
     setFormData({
       id: user._id,
       name: user.name || "",
-      email: user.email || "",
       phone: user.phone || "",
       academicLevel: user.academicLevel || "",
       role: user.role || "NORMAL",
@@ -154,19 +155,18 @@ export default function UsersPage() {
     setIsDialogOpen(true);
   };
 
-  // Save User
   const handleSave = async () => {
+    const phone = normalizeMmPhone(formData.phone);
+    if (!isValidMmPhone(phone)) {
+      showToast("Phone number must be valid (09... or +959...).", "error");
+      return;
+    }
+
     try {
       setLoadingAction("save");
-      const phone = String(formData.phone || "").trim();
       const payload = {
         ...formData,
         phone,
-        // Backend currently requires email; keep compatibility by preserving existing
-        // email or generating a deterministic placeholder when only phone is provided.
-        email:
-          String(formData.email || "").trim() ||
-          (phone ? `${phone}@phone.local` : ""),
       };
 
       if (currentUser) {
@@ -185,7 +185,6 @@ export default function UsersPage() {
     }
   };
 
-  // Delete User
   const handleDelete = async () => {
     try {
       setLoadingAction("delete");
@@ -208,14 +207,13 @@ export default function UsersPage() {
       transition={{ duration: 0.3 }}
       className="p-6 space-y-6"
     >
-      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
           <h1 className="text-3xl text-emerald-500 font-bold">
             User Management
           </h1>
           <p className="text-muted-foreground mt-1">
-            Manage registered users and phone numbers
+            Manage registered users by phone number
           </p>
         </div>
 
@@ -245,7 +243,6 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Table */}
       <Card>
         <CardContent>
           {loading && loadingAction === "retrieve" ? (
@@ -417,7 +414,6 @@ export default function UsersPage() {
                 </TableBody>
               </Table>
 
-              {/* Pagination */}
               <div className="flex justify-between items-center mt-4">
                 <p className="text-sm text-muted-foreground">
                   Page {page} of {totalPages}
@@ -444,7 +440,6 @@ export default function UsersPage() {
         </CardContent>
       </Card>
 
-      {/* Dialogs */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="bg-white rounded-2xl shadow-lg max-w-lg">
           <DialogHeader>
@@ -478,17 +473,6 @@ export default function UsersPage() {
                 value={formData.phone}
                 onChange={(e) =>
                   setFormData({ ...formData, phone: e.target.value })
-                }
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email (optional, legacy)</Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
                 }
               />
             </div>
